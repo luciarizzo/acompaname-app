@@ -1,6 +1,6 @@
-# Acompáñame V1
+# Acompáñame 2.0
 
-Aplicación académica mobile-first para simplificar la interacción con distintos servicios digitales. V1 funciona en modo demostración local y separa cada integración de la interfaz. No realiza compras, reservas ni trámites.
+Aplicación académica mobile-first para simplificar la interacción con distintos servicios digitales. Versión 2.0.0. No realiza compras, reservas ni trámites.
 
 ## Requisitos
 
@@ -95,6 +95,15 @@ Reglas:
 - **Cancelar** (`POST {action:"cancel"}`): solo antes de subir al auto.
 
 El viaje se guarda en Mis gestiones. Las direcciones guardadas antes de este cambio no tienen ubicación: la app pide elegirlas de nuevo en la lista la primera vez que se usan.
+
+## Modo presentación
+
+Recorrido guiado de 13 pasos para mostrar la app: crear la cuenta, configuración inicial, accesibilidad, ir al cine (función, butacas y pago), sacar un turno, pedir un viaje, Mis gestiones y Mi configuración.
+
+- Se activa con el interruptor **«Modo presentación»** en la pantalla de entrada o en Mi configuración, o abriendo la app con `?presentacion=1` (`?presentacion=0` lo apaga).
+- Arriba aparece el banner **«Modo presentación»** con el paso actual, «Ver/Ocultar guía» y «Salir».
+- El panel de la guía dice qué mostrar en cada paso; «Ir a esta pantalla» lleva la app ahí, y «Siguiente»/«Anterior» cambian de pantalla solos cuando el paso es en otra sección.
+- Queda activado en ese navegador hasta tocar «Salir». El guion está en `src/data/presentationSteps.ts`.
 
 ## Estructura
 

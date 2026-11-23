@@ -714,3 +714,30 @@ html.high-contrast .seat-zone svg{color:#fff}
 
 /* Si en el inicio queda una cantidad impar de opciones, la última ocupa todo el ancho. */
 .quick-grid>.quick-card:last-child:nth-child(odd){grid-column:1/-1}
+
+/* Modo presentación */
+.presentation-banner{position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:7px clamp(14px,5.2vw,80px);background:#2b2140;color:#fff;font-size:calc(14px * var(--text-scale, 1))}
+.presentation-badge{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;background:#f2b84b;color:#2b2140;font-weight:900;letter-spacing:.04em;text-transform:uppercase;font-size:calc(12px * var(--text-scale, 1))}
+.presentation-progress{font-weight:700;opacity:.92}
+.presentation-banner-actions{margin-left:auto;display:flex;gap:8px}
+.presentation-banner-actions button{display:inline-flex;align-items:center;gap:5px;min-height:34px;padding:0 12px;border-radius:10px;border:1px solid rgba(255,255,255,.35);background:transparent;color:#fff;font-weight:800}
+.presentation-banner-actions button:hover{background:rgba(255,255,255,.12)}
+.has-presentation .topbar{top:48px}
+.presentation-guide{position:fixed;left:clamp(12px,3vw,32px);bottom:20px;z-index:35;width:min(360px,calc(100vw - 24px));max-height:calc(100vh - 140px);overflow:auto;padding:18px;border-radius:20px;background:#fff;border:2px solid #2b2140;box-shadow:0 18px 50px rgba(30,20,50,.25);color:var(--ink)}
+.presentation-guide h2{margin:2px 0 8px;font-size:calc(20px * var(--text-scale, 1))}
+.presentation-guide p{margin:0 0 8px;line-height:1.5;font-size:calc(15px * var(--text-scale, 1))}
+.presentation-guide ul{margin:4px 0 6px;padding-left:20px;display:grid;gap:5px;font-size:calc(15px * var(--text-scale, 1));line-height:1.45}
+.presentation-guide-step{color:#6b4fa0;font-weight:900;font-size:calc(13px * var(--text-scale, 1))!important;letter-spacing:.06em;text-transform:uppercase}
+.presentation-guide .full-button{margin-top:10px;min-height:46px}
+.presentation-guide-nav{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.presentation-guide-nav button{min-height:46px}
+.presentation-toggle{width:100%;margin-top:22px;display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:16px;border:1px dashed #b7a9d3;background:#faf8fd;color:var(--ink);text-align:left}
+.presentation-toggle strong{display:block;font-size:calc(16px * var(--text-scale, 1))}
+.presentation-toggle small{color:var(--muted);font-size:calc(14px * var(--text-scale, 1))}
+.presentation-toggle-track{flex:0 0 auto;width:48px;height:28px;border-radius:999px;background:#cfc8dc;position:relative;transition:background .2s}
+.presentation-toggle-thumb{position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:left .2s}
+.presentation-toggle.on .presentation-toggle-track{background:#6b4fa0}
+.presentation-toggle.on .presentation-toggle-thumb{left:23px}
+html.high-contrast .presentation-guide{background:#000;color:#fff;border-color:#ffeb3b}
+html.high-contrast .presentation-toggle{background:#000;color:#fff;border-color:#fff}
+@media(max-width:650px){.presentation-progress{flex-basis:100%;order:3;font-size:calc(13px * var(--text-scale, 1))}.has-presentation .topbar{top:78px}.presentation-guide{left:12px;right:12px;bottom:84px;width:auto;max-height:52vh}}

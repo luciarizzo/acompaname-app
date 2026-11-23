@@ -1,5 +1,8 @@
 import { ClipboardList, House, Settings, Volume2 } from 'lucide-react';
 
+// Versión visible en el encabezado (la misma que package.json).
+export const APP_VERSION = '2.0.0';
+
 interface Props {
   onHome: () => void;
   onText: () => void;
@@ -14,9 +17,9 @@ interface Props {
 
 export function BrandHeader({ onHome, onText, onRead, speaking, highContrast, onToggleContrast, onTasks, onSettings, currentSection }: Props) {
   return <header className="topbar">
-    <button className="brand" type="button" onClick={onHome} aria-label="Ir al inicio · Acompáñame versión 1.0.1">
+    <button className="brand" type="button" onClick={onHome} aria-label={`Ir al inicio · Acompáñame versión ${APP_VERSION}`}>
       <span className="brand-mark">A</span>
-      <span className="brand-identity"><span className="brand-name">Acompáñame</span><span className="brand-version">v1.0.1</span></span>
+      <span className="brand-identity"><span className="brand-name">Acompáñame</span><span className="brand-version">v{APP_VERSION}</span></span>
     </button>
 
     {onTasks && <nav className="header-main-nav" aria-label="Navegación principal de escritorio">

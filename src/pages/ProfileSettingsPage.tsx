@@ -3,16 +3,19 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { ArrowLeft, Check, SlidersHorizontal } from 'lucide-react';
 import { type OnboardingProfile } from '../utils/profile';
 import { LocalityAutocomplete } from '../components/LocalityAutocomplete';
+import { PresentationToggle } from '../components/PresentationMode';
 
 interface Props {
   profile: OnboardingProfile;
   onSave: (profile: OnboardingProfile) => void;
   onCancel: () => void;
   onPreferencesPreview: (preferences: Pick<OnboardingProfile, 'largerText' | 'highContrast'>) => void;
+  presentation?: boolean;
+  onPresentationChange?: (enabled: boolean) => void;
 }
 
 /** La edición no reinicia el onboarding ni modifica contactos ni gestiones. */
-export function ProfileSettingsPage({ profile, onSave, onCancel, onPreferencesPreview }: Props) {
+export function ProfileSettingsPage({ profile, onSave, onCancel, onPreferencesPreview, presentation = false, onPresentationChange }: Props) {
   useBrowserBack(onCancel);
   const [draft, setDraft] = useState<OnboardingProfile>(profile);
   const [error, setError] = useState('');
@@ -56,9 +59,10 @@ export function ProfileSettingsPage({ profile, onSave, onCancel, onPreferencesPr
       <select id="settings-payment" className="form-control" value={draft.preferredPaymentMethod} onChange={event => change({ preferredPaymentMethod: event.target.value as OnboardingProfile['preferredPaymentMethod'] })}>
         <option value="">Elegir más adelante</option><option value="debit-card">Tarjeta de débito</option><option value="credit-card">Tarjeta de crédito</option>
       </select>
-      <p className="onboarding-privacy">Solo guardamos tu preferencia. No pedimos datos de la tarjeta ni hacemos pagos.</p>
+      <p className="onboarding-privacy">Es la tarjeta guardada que aparece primero al pagar entradas.</p>
       {error && <p className="trusted-error" role="alert">{error}</p>}
       <div className="saved-form-actions"><button type="button" className="secondary-button" onClick={onCancel}>Cancelar</button><button type="submit" className="primary-button"><Check size={19}/> Guardar cambios</button></div>
     </form>
+    {onPresentationChange && <PresentationToggle enabled={presentation} onChange={onPresentationChange}/>}
   </main>;
 }
