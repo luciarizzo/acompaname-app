@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight, Check, Clapperboard, CreditCard, Sparkles, Ticket } from 'lucide-react';
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Check, Clapperboard, CreditCard, DoorOpen, Star, Ticket } from 'lucide-react';
 import { StatusMessage } from './StatusMessage';
 import { saveTask } from '../utils/storage';
 import type { PaymentMethod } from '../utils/profile';
 import {
-  AISLE_AFTER, ROWS, SAVED_CARDS, bestSeats, defaultCard, formatMoney, purchaseDescription, seatLabel, seatMap, ticketCode, totals, type SavedCard,
+  AISLE_AFTER, ROWS, SAVED_CARDS, SEAT_ZONES, seatsInZone, type SeatZone, defaultCard, formatMoney, purchaseDescription, describeSeats, seatLabel, seatMap, ticketCode, totals, type SavedCard,
 } from '../utils/cinemaCheckout';
 
 // Compra de entradas dentro de Acompáñame, después de elegir la función:
@@ -17,6 +17,8 @@ export function CinemaCheckout({ show, count, preferredPaymentMethod, onBack, on
   const seats = useMemo(() => seatMap(show.id, show.available ?? null), [show.id, show.available]);
   const [step, setStep] = useState<Step>('seats');
   const [chosen, setChosen] = useState<string[]>([]);
+  const [zone, setZone] = useState<SeatZone | null>(null);
+  const mapRef = useRef<HTMLDivElement>(null);
   const [card, setCard] = useState<SavedCard>(() => defaultCard(preferredPaymentMethod));
   const [notice, setNotice] = useState('');
   const [code, setCode] = useState('');
@@ -25,8 +27,17 @@ export function CinemaCheckout({ show, count, preferredPaymentMethod, onBack, on
   const sortedChosen = [...chosen].sort((a, b) => a.localeCompare(b, 'es', { numeric: true }));
   useEffect(() => { onStepChange?.(); window.scrollTo?.(0, 0); }, [step]);
 
+  // Botones grandes: eligen los asientos en la zona pedida y los marcan en el plano.
+  const chooseZone = (option: typeof SEAT_ZONES[number]) => {
+    const result = seatsInZone(seats, count, option.id);
+    setZone(option.id);
+    setChosen(result.ids);
+    setNotice(result.exact ? '' : `No quedan ${count === 1 ? 'lugares' : `${count} lugares juntos`} ${option.label.toLowerCase()}. Te elegimos los más cercanos.`);
+    window.setTimeout(() => mapRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'center' }), 50);
+  };
   const toggle = (id: string) => {
     setNotice('');
+    setZone(null);
     if (chosen.includes(id)) { setChosen(chosen.filter(x => x !== id)); return; }
     if (chosen.length >= count) { setNotice(count === 1 ? 'Ya elegiste tu butaca. Tocala de nuevo para cambiarla.' : `Ya elegiste ${count} butacas. Tocá una elegida para cambiarla.`); return; }
     setChosen([...chosen, id]);
@@ -58,11 +69,18 @@ export function CinemaCheckout({ show, count, preferredPaymentMethod, onBack, on
   </div>;
 
   if (step === 'seats') return <>
-    <div className="flow-heading"><h1>{count === 1 ? 'Elegí tu butaca' : `Elegí ${count} butacas`}</h1><p>Tocá los asientos libres. La pantalla está arriba.</p></div>
+    <div className="flow-heading"><h1>{count === 1 ? 'Elegí tu butaca' : `Elegí ${count} butacas`}</h1><p>Tocá un botón y elegimos por vos, o tocá los asientos en el plano.</p></div>
     <section className="form-card">
-      <button type="button" className="secondary-button full-button" style={{ marginTop: 0 }} onClick={() => { setChosen(bestSeats(seats, count)); setNotice(''); }}><Sparkles size={18}/> Elegir por mí los mejores lugares</button>
+      <h2 className="seat-zone-title">¿Dónde preferís sentarte?</h2>
+      <div className="seat-zones">{SEAT_ZONES.map(option => {
+        const Icon = { front: ArrowUp, middle: Star, back: ArrowDown, aisle: DoorOpen }[option.id];
+        return <button key={option.id} type="button" aria-pressed={zone === option.id} className={`seat-zone${zone === option.id ? ' chosen' : ''}`} onClick={() => chooseZone(option)}>
+          <Icon size={26} aria-hidden="true"/><strong>{option.label}</strong><small>{option.hint}</small>
+        </button>;
+      })}</div>
+      <p className="seat-zone-or">O tocá los asientos en el plano:</p>
       <div className="seat-legend" aria-hidden="true"><span><i className="seat-dot free"/> Libre</span><span><i className="seat-dot taken"/> Ocupada</span><span><i className="seat-dot mine"/> Tu elección</span></div>
-      <div className="seat-map" role="group" aria-label="Plano de la sala">
+      <div className="seat-map" role="group" aria-label="Plano de la sala" ref={mapRef}>
         <div className="seat-screen">PANTALLA</div>
         {ROWS.map(row => <div className="seat-row" key={row}>
           <span className="seat-row-label" aria-hidden="true">{row}</span>
@@ -77,7 +95,7 @@ export function CinemaCheckout({ show, count, preferredPaymentMethod, onBack, on
           <span className="seat-row-label" aria-hidden="true">{row}</span>
         </div>)}
       </div>
-      <p className="seat-count" role="status">{chosen.length === 0 ? `Elegí ${count === 1 ? '1 butaca' : `${count} butacas`}.` : `Elegiste ${sortedChosen.map(seatLabel).join(' y ')}.`}{chosen.length > 0 && chosen.length < count ? ` Te ${count - chosen.length === 1 ? 'falta 1' : `faltan ${count - chosen.length}`}.` : ''}</p>
+      <p className="seat-count" role="status">{chosen.length === 0 ? `Elegí ${count === 1 ? '1 butaca' : `${count} butacas`}.` : `Elegiste ${describeSeats(sortedChosen)}.`}{chosen.length > 0 && chosen.length < count ? ` Te ${count - chosen.length === 1 ? 'falta 1' : `faltan ${count - chosen.length}`}.` : ''}</p>
       {notice && <StatusMessage kind="info">{notice}</StatusMessage>}
       <button className="primary-button full-button" disabled={chosen.length !== count} onClick={() => setStep('payment')}>Continuar al pago <ArrowRight size={19}/></button>
       <button className="text-button full-button" onClick={onBack}><ArrowLeft size={17}/> Cambiar función o entradas</button>

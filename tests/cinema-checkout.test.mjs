@@ -58,3 +58,36 @@ test('Compra de cine: usa la tarjeta del perfil y deja la entrada lista para Mis
   assert.equal(c.purchaseCode(description), code);
   assert.ok(!c.isPurchasedCinema('Película · hoy 19:30 · Cinemark · 2 entradas · Compra pendiente'));
 });
+
+test('Compra de cine: los botones grandes eligen asientos juntos en la zona pedida', () => {
+  const zonas = { front: 'ABCD', middle: 'DEFG', back: 'GHIJ' };
+  for (const id of ['f1', 'f2', 'f3', 'f4', 'f5']) {
+    const seats = c.seatMap(id);
+    for (const [zone, rows] of Object.entries(zonas)) {
+      const { ids, exact } = JSON.parse(JSON.stringify(c.seatsInZone(seats, 2, zone)));
+      assert.equal(ids.length, 2);
+      assert.ok(ids.every(s => !seats.find(x => x.id === s).taken));
+      if (exact) assert.ok(rows.includes(ids[0][0]), `${zone}: ${ids}`);
+    }
+    // Junto al pasillo: el grupo toca el pasillo central (6|7) o un costado (1 o 12).
+    const pasillo = JSON.parse(JSON.stringify(c.seatsInZone(seats, 2, 'aisle')));
+    if (pasillo.exact) {
+      const nums = pasillo.ids.map(s => Number(s.slice(1)));
+      assert.ok(nums.some(n => [1, 6, 7, 12].includes(n)), String(pasillo.ids));
+    }
+  }
+});
+
+test('Compra de cine: si la zona está llena, elige los lugares más cercanos y lo avisa', () => {
+  const seats = JSON.parse(JSON.stringify(c.seatMap('lleno', 200)));
+  for (const s of seats) if ('ABCD'.includes(s.row)) s.taken = true;
+  const result = JSON.parse(JSON.stringify(c.seatsInZone(seats, 2, 'front')));
+  assert.equal(result.exact, false);
+  assert.equal(result.ids.length, 2);
+  assert.ok(!'ABCD'.includes(result.ids[0][0]));
+});
+
+test('Compra de cine: la selección se lee agrupada por fila', () => {
+  assert.equal(c.describeSeats(['F9', 'F7', 'F8']), 'Fila F, asientos 7, 8 y 9');
+  assert.equal(c.describeSeats(['A4', 'B7']), 'Fila A, asiento 4 y Fila B, asiento 7');
+});

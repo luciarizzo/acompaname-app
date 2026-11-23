@@ -697,3 +697,17 @@ html.high-contrast .seat{background:#fff;border-color:#000;color:#000}
 html.high-contrast .seat.taken{background:#666;border-color:#666}
 html.high-contrast .seat.mine{background:#000;color:#fff;border-color:#ffeb3b}
 @media(max-width:650px){.seat{width:25px;height:27px;font-size:10px}.seat.aisle{margin-right:10px}.seat-row{gap:3px}}
+
+/* Botones grandes para elegir la zona de la sala */
+.seat-zone-title{margin:0 0 12px;font-size:calc(20px * var(--text-scale, 1))}
+.seat-zones{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.seat-zone{min-height:104px;padding:14px 10px;border-radius:18px;border:2px solid #b9cfc7;background:#fff;color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;text-align:center}
+.seat-zone svg{color:var(--green)}
+.seat-zone strong{font-size:calc(19px * var(--text-scale, 1));font-weight:900}
+.seat-zone small{color:var(--muted);font-size:calc(14px * var(--text-scale, 1))}
+.seat-zone:hover{border-color:var(--green);background:#f3faf6}
+.seat-zone.chosen{border:3px solid var(--green);background:#e6f3ec}
+.seat-zone-or{margin:20px 0 0;text-align:center;font-weight:700;color:var(--muted)}
+html.high-contrast .seat-zone{background:#000;color:#fff;border-color:#fff}
+html.high-contrast .seat-zone.chosen{border-color:#ffeb3b}
+html.high-contrast .seat-zone svg{color:#fff}

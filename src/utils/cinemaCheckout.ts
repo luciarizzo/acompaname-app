@@ -30,24 +30,67 @@ export function seatMap(functionId: string, available: number | null = null): Se
 
 export const seatLabel = (id: string) => `Fila ${id.charAt(0)}, asiento ${id.slice(1)}`;
 
-// "Elegir por mí": asientos juntos, en la misma fila, lo más cerca posible del centro de la sala.
-export function bestSeats(seats: Seat[], count: number): string[] {
+// "Fila F, asientos 7, 8 y 9" (agrupado por fila, más fácil de leer y de escuchar).
+export function describeSeats(ids: string[]): string {
+  const join = (items: string[]) => items.length > 1 ? `${items.slice(0, -1).join(', ')} y ${items[items.length - 1]}` : items[0] || '';
+  const rows = [...new Set(ids.map(id => id.charAt(0)))].sort();
+  return join(rows.map(row => {
+    const nums = ids.filter(id => id.charAt(0) === row).map(id => Number(id.slice(1))).sort((a, b) => a - b).map(String);
+    return `Fila ${row}, ${nums.length === 1 ? 'asiento' : 'asientos'} ${join(nums)}`;
+  }));
+}
+
+// Zonas que se eligen con botones grandes, para quien tiene dificultad para tocar asientos chicos.
+export type SeatZone = 'front' | 'middle' | 'back' | 'aisle';
+export const SEAT_ZONES: { id: SeatZone; label: string; hint: string }[] = [
+  { id: 'front', label: 'Adelante', hint: 'Cerca de la pantalla' },
+  { id: 'middle', label: 'En el medio', hint: 'Los mejores lugares' },
+  { id: 'back', label: 'Al fondo', hint: 'Lejos de la pantalla' },
+  { id: 'aisle', label: 'Junto al pasillo', hint: 'Para entrar y salir fácil' },
+];
+// Filas de cada zona, de la preferida a la menos preferida.
+const ZONE_ROWS: Record<SeatZone, string[]> = {
+  front: ['C', 'B', 'D', 'A'],
+  middle: ['F', 'E', 'G', 'D'],
+  back: ['H', 'I', 'J', 'G'],
+  aisle: ['F', 'E', 'G', 'D', 'H', 'C', 'I', 'B', 'J', 'A'],
+};
+const ALL_ROWS_BY_PREFERENCE = ['F', 'E', 'G', 'D', 'H', 'C', 'I', 'B', 'J', 'A'];
+
+function searchBlock(seats: Seat[], count: number, rows: string[], zone: SeatZone) {
   const center = (SEATS_PER_ROW + 1) / 2;
-  const rowOrder = ['F', 'E', 'G', 'D', 'H', 'C', 'I', 'B', 'J', 'A'];
   let best: { ids: string[]; score: number } | null = null;
-  rowOrder.forEach((row, rowRank) => {
-    const free = seats.filter(s => s.row === row);
+  rows.forEach((row, rowRank) => {
+    const inRow = seats.filter(s => s.row === row);
     for (let start = 1; start + count - 1 <= SEATS_PER_ROW; start++) {
-      const block = free.filter(s => s.number >= start && s.number < start + count);
+      const end = start + count - 1;
+      const block = inRow.filter(s => s.number >= start && s.number <= end);
       if (block.length !== count || block.some(s => s.taken)) continue;
-      const crossesAisle = start <= AISLE_AFTER && start + count - 1 > AISLE_AFTER;
-      const middle = start + (count - 1) / 2;
-      const score = rowRank * 3 + Math.abs(middle - center) + (crossesAisle ? 1.5 : 0);
+      const crossesAisle = start <= AISLE_AFTER && end > AISLE_AFTER;
+      // Junto al pasillo: el grupo tiene que tocar el pasillo central o un costado de la fila.
+      const touchesAisle = end === AISLE_AFTER || start === AISLE_AFTER + 1 || start === 1 || end === SEATS_PER_ROW;
+      if (zone === 'aisle' && (!touchesAisle || crossesAisle)) continue;
+      const centerDistance = Math.abs(start + (count - 1) / 2 - center);
+      const score = rowRank * 3 + (zone === 'aisle' ? (start === 1 || end === SEATS_PER_ROW ? 1 : 0) : centerDistance) + (crossesAisle ? 1.5 : 0);
       if (!best || score < best.score) best = { ids: block.map(s => s.id), score };
     }
   });
-  if (best) return (best as { ids: string[] }).ids;
-  return seats.filter(s => !s.taken).slice(0, count).map(s => s.id); // sin lugares juntos: los primeros libres
+  return best ? (best as { ids: string[] }).ids : null;
+}
+
+// Elige asientos juntos, en la misma fila, en la zona pedida.
+// exact es false cuando en esa zona no había lugares juntos y se eligieron los más cercanos.
+export function seatsInZone(seats: Seat[], count: number, zone: SeatZone): { ids: string[]; exact: boolean } {
+  const inZone = searchBlock(seats, count, ZONE_ROWS[zone], zone);
+  if (inZone) return { ids: inZone, exact: true };
+  const anywhere = searchBlock(seats, count, ALL_ROWS_BY_PREFERENCE, 'middle');
+  if (anywhere) return { ids: anywhere, exact: false };
+  return { ids: seats.filter(s => !s.taken).slice(0, count).map(s => s.id), exact: false }; // sin lugares juntos: los primeros libres
+}
+
+// "Elegir por mí": los mejores lugares, en el medio de la sala.
+export function bestSeats(seats: Seat[], count: number): string[] {
+  return seatsInZone(seats, count, 'middle').ids;
 }
 
 export function ticketPrice(format = '') {
