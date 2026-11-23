@@ -1,15 +1,17 @@
 import { useState } from 'react';
 import { classifyNeed } from '../utils/intent';
+import { isFlowVisible } from '../data/availableFeatures';
 import { ArrowRight, CalendarHeart, Car, Clapperboard, ClipboardList, LogIn, LogOut, Mic, Sparkles, Theater } from 'lucide-react';
 import type { FlowKind } from '../types';
 interface Props { onSelect: (kind: FlowKind, prompt?: string) => void; largeText: boolean; displayName?: string; onHowItWorks: () => void; onTasks: () => void; signedIn: boolean; onAccountAction: () => void }
-const quickTasks = [
+const allQuickTasks = [
  { kind: 'event' as const, icon: Theater, title: 'Buscar una salida', detail: 'Música, teatro o deportes', color: 'coral' },
  { kind: 'cinema' as const, icon: Clapperboard, title: 'Ir al cine', detail: 'Elegir película, función y butacas', color: 'sky' },
  { kind: 'appointment' as const, icon: CalendarHeart, title: 'Sacar un turno médico', detail: 'Elegí día y horario', color: 'sage' },
  { kind: 'trip' as const, icon: Car, title: 'Pedir un viaje', detail: 'Elegir adónde ir y desde dónde', color: 'sand' },
  { kind: 'other' as const, icon: Sparkles, title: 'Otra cosa', detail: 'Sugerí una nueva función', color: 'lilac' }
 ];
+const quickTasks = allQuickTasks.filter(task => isFlowVisible(task.kind));
 export function HomePage({ onSelect, largeText, displayName = '', onHowItWorks, onTasks, signedIn, onAccountAction }: Props) {
  const [prompt, setPrompt] = useState(''); const [listening, setListening] = useState(false); const [voiceMessage, setVoiceMessage] = useState('');
  const startVoice = () => {
@@ -24,7 +26,8 @@ export function HomePage({ onSelect, largeText, displayName = '', onHowItWorks, 
   recognition.onerror = () => { setVoiceMessage('No pude usar el micrófono. Podés escribir lo que necesitás.'); setListening(false); };
   recognition.onend = () => setListening(false); setListening(true); setVoiceMessage('Te escucho…'); recognition.start();
  };
- const submit = () => { if (prompt.trim()) onSelect(classifyNeed(prompt).kind, prompt.trim()); };
+ // Si el pedido corresponde a un recorrido oculto, se muestra «Otra cosa» con las opciones disponibles.
+ const submit = () => { if (!prompt.trim()) return; const kind = classifyNeed(prompt).kind; onSelect(isFlowVisible(kind) ? kind : 'other', prompt.trim()); };
  return <main id="main" className={`page home-page ${largeText ? 'large-text' : ''}`}>
   <div className="home-intro"><div className="home-intro-top"><p className="eyebrow">A TU RITMO, PASO A PASO</p><button className="home-account-button" type="button" onClick={onAccountAction} aria-label={signedIn ? 'Cerrar sesión de mi cuenta' : 'Iniciar sesión con una cuenta'}>{signedIn ? <LogOut size={18}/> : <LogIn size={18}/>}<span>{signedIn ? 'Cerrar sesión' : 'Iniciar sesión'}</span></button></div><h1>Hola{displayName.trim() ? `, ${displayName.trim()}` : ''} <span className="wave" aria-hidden="true">👋</span><br/>¿Qué necesitás hacer hoy?</h1><p className="intro-copy">Contame y buscamos la forma más sencilla de hacerlo.</p></div>
   <section data-guide="ask" className="ask-card" aria-label="Contanos qué necesitás">

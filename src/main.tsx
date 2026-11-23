@@ -1,3 +1,4 @@
+import { isFlowVisible } from './data/availableFeatures';
 import React, { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { HomePage } from './pages/HomePage';
@@ -59,7 +60,7 @@ function App() {
  useEffect(()=>{if(!guideOpen && (guideSeen || view !== 'home') && (view==='home'||view==='tasks'||view==='settings'))readCurrentScreen();},[view,profile.readScreens,guideOpen,guideSeen]);
  useEffect(()=>{if(authReady && view === 'home' && !flow && welcomeSeen && !guideSeen) setGuideOpen(true);},[authReady,view,flow,welcomeSeen,guideSeen]);
  const closeGuide = () => {localStorage.setItem('acompaname-guide-v1-seen','true');setGuideSeen(true);setGuideOpen(false);};
- const selectFlow=(kind:FlowKind,text='')=>{setFlow(kind);setPrompt(text);setView('home');};
+ const selectFlow=(kind:FlowKind,text='')=>{setFlow(isFlowVisible(kind)?kind:'other');setPrompt(text);setView('home');};
  const changeView=(next:'home'|'tasks'|'settings')=>{if (!canLeaveFlow()) return; setFlow(null);setView(next);if(next==='tasks')setTasks(getSavedTasks());};
  return <div className="app-shell"><a className="skip-link" href="#main">Saltar al contenido</a><BrandHeader onSettings={view !== 'entry' && view !== 'login' && view !== 'welcome' && view !== 'onboarding' ? () => changeView('settings') : undefined} onTasks={view !== 'entry' && view !== 'login' && view !== 'welcome' && view !== 'onboarding' ? () => changeView('tasks') : undefined} currentSection={flow ? null : view === 'home' || view === 'tasks' || view === 'settings' ? view : null} onHome={()=>view==='entry'||view==='login'?undefined:view==='welcome'?finishWelcome():view==='onboarding'?setView('welcome'):home()} onText={()=>setTextPanel(!textPanel)} onRead={readScreen} speaking={speaking} highContrast={highContrast} onToggleContrast={updateContrast}/>
   {textPanel&&<div className="text-panel" role="dialog" aria-label="Tamaño del texto"><strong>Tamaño del texto</strong><button onClick={()=>{updateLargeText(false);setTextPanel(false)}} aria-pressed={!largeText}>Normal</button><button onClick={()=>{updateLargeText(true);setTextPanel(false)}} aria-pressed={largeText}>Grande</button><button className="panel-close" onClick={()=>setTextPanel(false)} aria-label="Cerrar">×</button></div>}

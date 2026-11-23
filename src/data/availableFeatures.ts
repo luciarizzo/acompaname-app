@@ -7,3 +7,9 @@ export const availableFeatures: Array<{ kind: Exclude<FlowKind, 'other'>; title:
   { kind: 'appointment', title: 'Sacar un turno médico', description: 'Elegí día y horario' },
   { kind: 'trip', title: 'Pedir un viaje', description: 'Elegir adónde ir y desde dónde' },
 ];
+
+// Recorridos ocultos en la interfaz. El código sigue completo (FlowPage, services/events, search-events):
+// para volver a mostrar uno, sacalo de esta lista.
+export const HIDDEN_FLOWS: ReadonlySet<FlowKind> = new Set<FlowKind>(['event']);
+export const isFlowVisible = (kind: FlowKind) => !HIDDEN_FLOWS.has(kind);
+export const visibleFeatures = availableFeatures.filter(feature => isFlowVisible(feature.kind));

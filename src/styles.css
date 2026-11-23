@@ -711,3 +711,6 @@ html.high-contrast .seat.mine{background:#000;color:#fff;border-color:#ffeb3b}
 html.high-contrast .seat-zone{background:#000;color:#fff;border-color:#fff}
 html.high-contrast .seat-zone.chosen{border-color:#ffeb3b}
 html.high-contrast .seat-zone svg{color:#fff}
+
+/* Si en el inicio queda una cantidad impar de opciones, la última ocupa todo el ancho. */
+.quick-grid>.quick-card:last-child:nth-child(odd){grid-column:1/-1}

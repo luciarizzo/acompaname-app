@@ -24,7 +24,7 @@ export const GUIDE_STEPS: TourStep[] = [
   },
   {
     title: 'Elegí una actividad',
-    description: 'Por ejemplo, buscar una salida, ir al cine o pedir un turno. Tocá la tarjeta de lo que quieras hacer.',
+    description: 'Por ejemplo, ir al cine, sacar un turno o pedir un viaje. Tocá la tarjeta de lo que quieras hacer.',
     desktop: '[data-guide="quick"]',
     mobile: '[data-guide="quick"]',
   },

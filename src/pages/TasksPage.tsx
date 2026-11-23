@@ -48,7 +48,7 @@ export function TasksPage({ items, onHome, onUpdate, onDelete, onCancelBooking }
     <div className="flow-top"><button className="back-button" onClick={onHome}><ArrowLeft size={20}/> Inicio</button></div>
     <div className="flow-heading"><p className="eyebrow">TUS CONSULTAS, EN UN SOLO LUGAR</p><h1>Mis gestiones</h1><p>Acá encontrás los planes y consultas que guardaste {isAccountMode() ? 'en tu cuenta' : 'en este dispositivo'}.</p></div>
     {notice && <p className="saved-notice" role="status" tabIndex={-1} ref={noticeRef}>{notice}</p>}
-    {items.length === 0 ? <section className="empty-state"><span className="empty-icon"><ClipboardList size={30}/></span><h2>Todavía no hay gestiones guardadas</h2><p>Cuando consultes una salida, una opción de turno u otra gestión, podés guardarla para encontrarla acá.</p><button className="primary-button" onClick={onHome}>Volver al inicio <ArrowRight size={18}/></button></section>
+    {items.length === 0 ? <section className="empty-state"><span className="empty-icon"><ClipboardList size={30}/></span><h2>Todavía no hay gestiones guardadas</h2><p>Cuando compres entradas, saques un turno o pidas un viaje, podés guardarla para encontrarla acá.</p><button className="primary-button" onClick={onHome}>Volver al inicio <ArrowRight size={18}/></button></section>
       : <div className="saved-list">{items.map(item => {
         const expanded = expandedId === item.id;
         if (pendingDeleteId === item.id && item.booking) return <article key={item.id} className="saved-card saved-card-confirming">

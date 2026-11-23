@@ -2,7 +2,7 @@ import { useBrowserBack } from '../utils/useBrowserBack';
 import { useState, type FormEvent } from 'react';
 import { ArrowLeft, ArrowRight, Check, Lightbulb, Send } from 'lucide-react';
 import { StatusMessage } from '../components/StatusMessage';
-import { availableFeatures } from '../data/availableFeatures';
+import { visibleFeatures } from '../data/availableFeatures';
 import { sendFeatureSuggestion } from '../services/accountData';
 import type { FlowKind } from '../types';
 import { initialFeatureSuggestion, suggestionError, SUGGESTION_DRAFT_KEY, SUGGESTION_MAX_LENGTH } from '../utils/featureSuggestion';
@@ -50,7 +50,7 @@ export function OtherRequestPage({ initialPrompt = '', onChoose, onHome, onLogin
 
     <section aria-labelledby="other-features-title">
       <h2 id="other-features-title" className="other-section-title">¿Qué podés hacer en Acompáñame?</h2>
-      <div className="other-features-grid">{availableFeatures.map(feature => <button type="button" className="other-feature-card" key={feature.kind} onClick={() => onChoose(feature.kind)}>
+      <div className="other-features-grid">{visibleFeatures.map(feature => <button type="button" className="other-feature-card" key={feature.kind} onClick={() => onChoose(feature.kind)}>
         <span><strong>{feature.title}</strong><small>{feature.description}</small></span><ArrowRight aria-hidden="true" size={23}/>
       </button>)}</div>
       <p className="suggestion-privacy">Las compras se muestran en modo demostración cuando no existe una integración real.</p>

@@ -269,3 +269,17 @@ test('HU20: la sugerencia escrita antes de entrar prevalece sobre el pedido inic
   assert.equal(suggestionDraft.initialFeatureSuggestion('Quiero salir', () => null), 'Quiero salir');
   assert.equal(suggestionDraft.initialFeatureSuggestion('Quiero salir', () => { throw Error('Almacenamiento inaccesible'); }), 'Quiero salir');
 });
+
+test('«Buscar una salida» está oculta en la interfaz, pero su módulo sigue en el código', () => {
+  const features = loadModule('../src/data/availableFeatures.ts');
+  assert.deepEqual([...features.visibleFeatures.map(x => x.kind)], ['cinema', 'appointment', 'trip']);
+  assert.equal(features.isFlowVisible('event'), false);
+  assert.equal(features.isFlowVisible('cinema'), true);
+  const home = readFileSync(new URL('../src/pages/HomePage.tsx', import.meta.url), 'utf8');
+  assert.match(home, /allQuickTasks\.filter\(task => isFlowVisible\(task\.kind\)\)/);
+  assert.match(home, /isFlowVisible\(kind\) \? kind : 'other'/);
+  const main = readFileSync(new URL('../src/main.tsx', import.meta.url), 'utf8');
+  assert.match(main, /setFlow\(isFlowVisible\(kind\)\?kind:'other'\)/);
+  // El recorrido de salidas no se borró.
+  assert.match(readFileSync(new URL('../src/pages/FlowPage.tsx', import.meta.url), 'utf8'), /Buscar una salida/);
+});
