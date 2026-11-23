@@ -22,7 +22,8 @@ function loadModule(path, modules = {}, globals = {}) {
 }
 
 const cinemaModule = loadModule('../src/data/cinemaOptions.ts');
-const taskModule = loadModule('../src/utils/taskDetails.ts', { '../data/cinemaOptions': cinemaModule });
+const checkoutModule = loadModule('../src/utils/cinemaCheckout.ts');
+const taskModule = loadModule('../src/utils/taskDetails.ts', { '../data/cinemaOptions': cinemaModule, './cinemaCheckout': checkoutModule });
 const baseTask = {
   id: '51f5b167-ab67-45f2-9002-019c220a5f68', kind: 'cinema', title: 'Plan de cine',
   description: 'Una familia especial · sábado, 21 de noviembre · 19:30 · Cine Parque, Mendoza · 2 entradas · Al fondo · Tarjeta de débito',

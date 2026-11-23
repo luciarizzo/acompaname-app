@@ -20,7 +20,7 @@ type Draft = { step: Step; theater: string; ticketCount: string };
 type Props = { city: string; preferredPaymentMethod: PaymentMethod; onPaymentMethodChange: (method: PaymentMethod) => void; onBack: () => void; onHome: () => void; onSaved: () => void; onStepChange: () => void };
 const steps: Step[] = ['theater', 'tickets', 'review', 'done'];
 
-export function CinemaFlow({ city: profileCity, onBack, onHome, onSaved, onStepChange }: Props) {
+export function CinemaFlow({ city: profileCity, preferredPaymentMethod, onBack, onHome, onSaved, onStepChange }: Props) {
   const [previous] = useState(() => loadFlowDraft<Draft>('cinema'));
   const [resume, setResume] = useState(Boolean(previous));
   const [step, setStep] = useState<Step>(previous && steps.includes(previous.step) && previous.step !== 'done' ? previous.step : 'theater');
@@ -77,15 +77,15 @@ export function CinemaFlow({ city: profileCity, onBack, onHome, onSaved, onStepC
     saveTask(task); removeFlowDraft('cinema'); setSaved(true); setStep('done');
   };
 
-  if (cinemarkLive) return <CinemarkLiveFlow city={profileCity} onBack={() => setCinemarkLive(false)} onHome={onHome} onSaved={onSaved} onStepChange={onStepChange}/>;
-  if (showcaseLive) return <ShowcaseLiveFlow city={profileCity} onBack={() => setShowcaseLive(false)} onHome={onHome} onSaved={onSaved} onStepChange={onStepChange}/>;
+  if (cinemarkLive) return <CinemarkLiveFlow city={profileCity} preferredPaymentMethod={preferredPaymentMethod} onBack={() => setCinemarkLive(false)} onHome={onHome} onSaved={onSaved} onStepChange={onStepChange}/>;
+  if (showcaseLive) return <ShowcaseLiveFlow city={profileCity} preferredPaymentMethod={preferredPaymentMethod} onBack={() => setShowcaseLive(false)} onHome={onHome} onSaved={onSaved} onStepChange={onStepChange}/>;
 
   return <main id="main" className="page flow-page cinema-flow">
     <div className="flow-top"><button className="back-button" onClick={back}><ArrowLeft size={20}/> Volver</button>{step !== 'done' && <button className="home-link" onClick={onHome}>Ir al inicio</button>}</div>
     {resume && <section className="draft-resume"><h2>Tenías un plan de cine sin terminar</h2><p>Podés seguir o empezar de nuevo. Todavía no compraste entradas desde Acompáñame.</p><div className="draft-resume-actions"><button className="primary-button" onClick={() => setResume(false)}>Retomar</button><button className="secondary-button" onClick={reset}>Empezar de nuevo</button></div></section>}
     <div className="flow-progress"><span className="flow-mark"><Clapperboard size={20}/></span><span>Ir al cine · carteleras oficiales</span><span className="step-label">{step === 'done' ? 'Listo' : step === 'review' ? 'Revisar' : `Paso ${index + 1} de 2`}</span></div>
     {!resume && step === 'theater' && <>
-      <div className="flow-heading"><h1>¿Qué cadena de cines querés consultar?</h1><p>Estas dos cadenas tienen cartelera y funciones reales integradas. Elegí una para consultar películas y horarios cerca de {city || 'tu localidad'}; las butacas y el pago se gestionan en la web oficial.</p></div>
+      <div className="flow-heading"><h1>¿Qué cadena de cines querés consultar?</h1><p>Estas dos cadenas tienen cartelera y funciones reales integradas. Elegí una para ver películas y horarios cerca de {city || 'tu localidad'}. Después elegís las butacas y pagás acá mismo.</p></div>
       <section className="form-card">{cinemarkInZone === null && <CinemaLoading message="Comprobando qué cadenas tienen complejos en tu zona…"/>}<div className="cinema-choices">{availableCinemas.map(option =>
         <button key={option.id} type="button" aria-pressed={theater === option.id} className={`cinema-pick${theater === option.id ? ' selected' : ''}`} onClick={() => setTheater(option.id)}>
           <span className="cinema-pick-copy"><strong>{option.name}</strong><small>{option.detail}</small></span>{theater === option.id && <span className="selected-indicator" aria-hidden="true">Elegido</span>}

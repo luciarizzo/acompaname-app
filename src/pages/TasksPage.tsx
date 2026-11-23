@@ -5,6 +5,7 @@ import { StatusMessage } from '../components/StatusMessage';
 import { TaskEditForm } from '../components/TaskEditForm';
 import type { SavedTask } from '../types';
 import { taskFields, taskStatus } from '../utils/taskDetails';
+import { isPurchasedCinema, purchaseCode } from '../utils/cinemaCheckout';
 import { isAccountMode } from '../utils/storageMode';
 
 interface Props { items: SavedTask[]; onHome: () => void; onUpdate: (task: SavedTask) => Promise<void>; onDelete: (id: string) => Promise<void>; onCancelBooking: (task: SavedTask) => Promise<void> }
@@ -72,12 +73,13 @@ export function TasksPage({ items, onHome, onUpdate, onDelete, onCancelBooking }
             <h2>{item.title}</h2>
             <p>{item.description}</p>
             {item.booking && <p className="saved-code">Código para mostrar al llegar: <strong>{item.booking.code}</strong></p>}
-            <div className="saved-meta"><span>{new Date(item.createdAt).toLocaleDateString('es-AR', { day: 'numeric', month: 'long', year: 'numeric' })}</span><span className={item.booking ? 'saved-state booked' : 'saved-state'}>{item.booking ? 'Turno reservado' : 'Solo guardado'}</span></div>
+            {isPurchasedCinema(item.description) && <p className="saved-code">Código de tu entrada: <strong>{purchaseCode(item.description)}</strong></p>}
+            <div className="saved-meta"><span>{new Date(item.createdAt).toLocaleDateString('es-AR', { day: 'numeric', month: 'long', year: 'numeric' })}</span><span className={item.booking || isPurchasedCinema(item.description) ? 'saved-state booked' : 'saved-state'}>{item.booking ? 'Turno reservado' : isPurchasedCinema(item.description) ? 'Entradas compradas' : 'Solo guardado'}</span></div>
           </div>
           <div className="saved-card-controls">
             <button type="button" className="secondary-button saved-action saved-detail-toggle" aria-expanded={expanded} aria-controls={expanded ? `task-detail-${item.id}` : undefined} onClick={() => { setExpandedId(expanded ? null : item.id); setEditingId(null); setPendingDeleteId(null); }}><Eye size={18}/>{expanded ? 'Ocultar detalle' : 'Ver detalle'}</button>
             <div className="saved-secondary-controls">
-              {!item.booking && <button type="button" className="secondary-button saved-action" aria-label={`Editar ${item.title}`} onClick={() => { setEditingId(item.id); setExpandedId(null); setPendingDeleteId(null); setNotice(''); }}><Pencil size={18}/> Editar</button>}
+              {!item.booking && !isPurchasedCinema(item.description) && <button type="button" className="secondary-button saved-action" aria-label={`Editar ${item.title}`} onClick={() => { setEditingId(item.id); setExpandedId(null); setPendingDeleteId(null); setNotice(''); }}><Pencil size={18}/> Editar</button>}
               <button type="button" className="secondary-button saved-action saved-danger" aria-label={item.booking ? `Cancelar ${item.title}` : `Eliminar ${item.title}`} onClick={event => { deleteOriginRef.current = event.currentTarget; setPendingDeleteId(item.id); setEditingId(null); setExpandedId(null); setDeleteError(''); setNotice(''); }}>{item.booking ? <><CalendarX size={18}/> Cancelar turno</> : <><Trash2 size={18}/> Eliminar</>}</button>
             </div>
           </div>
@@ -85,7 +87,7 @@ export function TasksPage({ items, onHome, onUpdate, onDelete, onCancelBooking }
           {expanded && <section id={`task-detail-${item.id}`} className="saved-detail" aria-label={`Detalle de ${item.title}`}>
             <h3>Detalle de tu gestión</h3>
             <dl>{[...taskFields(item), ...(item.booking ? [{ label: 'Código del turno', value: item.booking.code }] : [])].map((field, index) => <div key={`${field.label}-${index}`}><dt>{field.label}</dt><dd>{field.value}</dd></div>)}</dl>
-            <p className="saved-honesty">{item.booking ? 'Turno reservado. Si no podés ir, cancelalo para liberar el horario.' : taskStatus(item.kind)}</p>
+            <p className="saved-honesty">{item.booking ? 'Turno reservado. Si no podés ir, cancelalo para liberar el horario.' : isPurchasedCinema(item.description) ? 'Entradas compradas. Mostrá el código en la entrada de la sala.' : taskStatus(item.kind)}</p>
           </section>}
         </article>;
       })}</div>}

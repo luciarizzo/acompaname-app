@@ -1,12 +1,11 @@
+import { CinemaCheckout } from '../components/CinemaCheckout';
+import type { PaymentMethod } from '../utils/profile';
 import { useEffect, useMemo, useState } from 'react';
-import { ArrowLeft, ArrowRight, Check, Clapperboard, ExternalLink, Search, Film } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Clapperboard, ExternalLink, Search, Film } from 'lucide-react';
 import { CinemaDateCalendar } from '../components/CinemaDateCalendar';
 import { CinemaLoading } from '../components/CinemaLoading';
 import { functionRequest } from '../services/common';
 import { formatCinemaDate, ticketAmounts } from '../data/cinemaOptions';
-import type { SavedTask } from '../types';
-import { saveTask } from '../utils/storage';
-import { isAccountMode } from '../utils/storageMode';
 import { loadFlowDraft, removeFlowDraft, saveFlowDraft } from '../utils/flowDraft';
 import { matchesShowcaseCity } from '../utils/cinemaLocation';
 import { showcaseTheaters } from '../data/showcaseTheaters';
@@ -19,7 +18,7 @@ const steps: Step[] = ['theater', 'movie', 'date', 'time', 'tickets', 'review', 
 const normalize = (value: string) => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 const atTheater = (name: string, selected: string) => normalize(name).includes(normalize(selected).replace(/^showcase\s+/, ''));
 
-export function ShowcaseLiveFlow({ city, onBack, onHome, onSaved, onStepChange }: { city: string; onBack: () => void; onHome: () => void; onSaved: () => void; onStepChange: () => void }) {
+export function ShowcaseLiveFlow({ city, preferredPaymentMethod = '', onBack, onHome, onSaved, onStepChange }: { city: string; preferredPaymentMethod?: PaymentMethod; onBack: () => void; onHome: () => void; onSaved: () => void; onStepChange: () => void }) {
   const [previous] = useState(() => loadFlowDraft<Draft>('showcase-live'));
   const [resume, setResume] = useState(!!previous && showcaseTheaters.some(item => item.id === previous.theaterId));
   const [step, setStep] = useState<Step>(previous && steps.includes(previous.step) && previous.step !== 'done' && showcaseTheaters.some(item => item.id === previous.theaterId) ? previous.step : 'theater');
@@ -36,7 +35,6 @@ export function ShowcaseLiveFlow({ city, onBack, onHome, onSaved, onStepChange }
   const [showtimesLoading, setShowtimesLoading] = useState(false);
   const [moviesError, setMoviesError] = useState('');
   const [showtimesError, setShowtimesError] = useState('');
-  const [saved, setSaved] = useState(false);
   const movie = movies.find(x => x.id === movieId);
   const theaters = useMemo(() => [...showcaseTheaters], []);
   const localTheaters = theaters.filter(x => matchesShowcaseCity(city, x.name));
@@ -78,19 +76,12 @@ export function ShowcaseLiveFlow({ city, onBack, onHome, onSaved, onStepChange }
   const error = step === 'movie' ? moviesError : ['date','time'].includes(step) ? showtimesError : '';
   const allowed = step === 'movie' ? !!movie : step === 'theater' ? !!theater : step === 'date' ? dates.includes(date) : step === 'time' ? !!selected : true;
   const reset = () => { removeFlowDraft('cinema'); removeFlowDraft('showcase-live'); setStep('theater'); setMovieId(''); setTheaterId(''); setDate(''); setTimeId(''); setCount('1'); setResume(false); };
-  const save = () => {
-    if (!movie || !theater || !selected || saved) return;
-    const task: SavedTask = { id: crypto.randomUUID(), kind: 'cinema', title: 'Plan de cine',
-      description: `${movie.name} · ${formatCinemaDate(date)} ${selected.time} · ${theater.name} · ${count} entradas · Compra pendiente`,
-      createdAt: new Date().toISOString(), mode: 'real' };
-    saveTask(task); removeFlowDraft('showcase-live'); setSaved(true); setStep('done');
-  };
   return <main id="main" className="page flow-page cinema-flow">
     <div className="flow-top"><button className="back-button" onClick={()=>index === 0 ? onBack() : step === 'done' ? onHome() : setStep(steps[index-1])}><ArrowLeft size={20}/> Volver</button>{step !== 'done' && <button className="home-link" onClick={onHome}>Ir al inicio</button>}</div>
     {resume && <section className="draft-resume"><h2>Tenías una salida al cine sin terminar</h2><p>Podés seguirla o empezar otra.</p><div className="draft-resume-actions"><button className="primary-button" onClick={()=>setResume(false)}>Retomar</button><button className="secondary-button" onClick={reset}>Empezar de nuevo</button></div></section>}
-    <div className="flow-progress"><span className="flow-mark"><Clapperboard size={20}/></span><span>Showcase · funciones reales</span><span className="step-label">{step === 'done' ? 'Listo' : step === 'review' ? 'Revisar' : `Paso ${index+1} de 5`}</span></div>
+    <div className="flow-progress"><span className="flow-mark"><Clapperboard size={20}/></span><span>Showcase · funciones reales</span><span className="step-label">{step === 'done' ? 'Listo' : step === 'review' ? 'Butacas y pago' : `Paso ${index+1} de 5`}</span></div>
     {!resume && !['review','done'].includes(step) && <>
-      <div className="flow-heading"><h1>{({ movie:'¿Qué película querés ver?', theater:'¿En qué Showcase?', date:'¿Qué día querés ir?', time:'¿Qué horario preferís?', tickets:'¿Cuántas entradas?' } as Record<string,string>)[step]}</h1><p>Funciones publicadas por Showcase. Confirmá los datos al comprar.</p></div>
+      <div className="flow-heading"><h1>{({ movie:'¿Qué película querés ver?', theater:'¿En qué Showcase?', date:'¿Qué día querés ir?', time:'¿Qué horario preferís?', tickets:'¿Cuántas entradas?' } as Record<string,string>)[step]}</h1><p>Funciones publicadas por Showcase.</p></div>
       <section className="form-card">
         {busy && <CinemaLoading message={step === 'movie' ? `Buscando películas con funciones en ${theater?.name}…` : 'Buscando fechas y horarios…'}/>}
         {error && <p role="alert" className="inline-message">{error}</p>}
@@ -101,13 +92,11 @@ export function ShowcaseLiveFlow({ city, onBack, onHome, onSaved, onStepChange }
         {step === 'date' && !busy && <CinemaDateCalendar dates={dates} selected={date} onSelect={x=>{setDate(x);setTimeId('');}}/>}
         {step === 'time' && !busy && <div className="cinema-choices">{times.map(x=><div key={x.id}>{choose(x.time,x.format,timeId===x.id,()=>setTimeId(x.id))}</div>)}</div>}
         {step === 'tickets' && <div className="cinema-choices cinema-quantity">{ticketAmounts.map(x=><button key={x} type="button" aria-pressed={count===x} className={`choice-button${count===x?' chosen':''}`} onClick={()=>setCount(x)}>{x} {x==='1'?'entrada':'entradas'}</button>)}</div>}
-        <p className="cinema-honesty">La disponibilidad de butacas se consulta durante el pago en Showcase.</p>
         <button className="primary-button full-button" disabled={!allowed||busy||!!error} onClick={()=>setStep(steps[index+1])}>Continuar <ArrowRight size={19}/></button>
       </section>
     </>}
-    {!resume && step === 'review' && <><div className="flow-heading"><h1>Tu función Showcase</h1><p>Para elegir las butacas tenés que continuar en el sitio de venta.</p></div><section className="confirm-card"><div className="confirm-icon"><Clapperboard size={24}/></div><h2>{movie?.name}</h2><div className="confirm-details"><p><span>Cine</span><strong>{theater?.name}</strong></p><p><span>Fecha y hora</span><strong>{formatCinemaDate(date)} · {selected?.time}</strong></p><p><span>Formato</span><strong>{selected?.format}</strong></p><p><span>Entradas</span><strong>{count}</strong></p></div><p className="cinema-honesty">No se hizo ninguna reserva o cobro. Verificá la función y las butacas disponibles en el sitio de Showcase.</p>
-      {movie && selected && <a className="primary-button full-button" target="_blank" rel="noopener noreferrer" href={`https://entradas.todoshowcase.com/showcase/pelicula?filmid=${encodeURIComponent(movie.id)}&house_id=${encodeURIComponent(selected.houseId)}`}>Elegir butacas y comprar <ExternalLink size={18}/></a>}
-      <button className="secondary-button full-button" onClick={save}><Check size={19}/> Guardar plan (sin reservar)</button><button className="text-button" onClick={()=>setStep('time')}>Cambiar horario</button></section></>}
-    {!resume && step === 'done' && <section className="done-card"><span className="done-check"><Check size={28}/></span><h1>Plan guardado</h1><p>Falta completar la compra en Showcase.</p>{saved && <div className="inline-message">Guardado {isAccountMode()?'en tu cuenta':'en este dispositivo'}.</div>}<button className="primary-button full-button" onClick={onSaved}>Ir a Mis gestiones <ArrowRight size={18}/></button><button className="text-button" onClick={onHome}>Volver al inicio</button></section>}
+    {!resume && step === 'review' && movie && theater && selected && <CinemaCheckout
+      show={{ id: `showcase-${theater.id}-${selected.id}`, movie: movie.name, cinema: theater.name, dateLabel: formatCinemaDate(date), time: selected.time, format: selected.format }}
+      count={Number(count)} preferredPaymentMethod={preferredPaymentMethod} onBack={() => setStep('tickets')} onSaved={() => { removeFlowDraft('showcase-live'); onSaved(); }} onHome={() => { removeFlowDraft('showcase-live'); onHome(); }} onStepChange={onStepChange}/>}
   </main>;
 }

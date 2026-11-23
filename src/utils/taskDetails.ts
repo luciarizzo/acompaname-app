@@ -1,5 +1,8 @@
 import type { AppointmentOption, FlowKind, SavedTask } from '../types';
 import { cinemas, movies, showtimes, seatZones, paymentOptions, ticketAmounts, parseCinemaDate } from '../data/cinemaOptions';
+import { isPurchasedCinema } from './cinemaCheckout';
+
+const PURCHASE_LABELS = ['Película', 'Fecha y hora', 'Cine', 'Entradas', 'Butacas', 'Pagado', 'Código'];
 
 export interface TaskField { label: string; value: string }
 
@@ -15,6 +18,10 @@ const labels: Record<FlowKind, string[]> = {
 // No se modifica ni interpreta información de compras o reservas externas.
 export function taskFields(task: SavedTask): TaskField[] {
   if (task.kind === 'other') return [{ label: 'Tu consulta', value: task.description }];
+  // Entradas compradas en Acompáñame: «Butacas …», «Pagado …» y «Código …» se muestran sin repetir la palabra.
+  if (task.kind === 'cinema' && isPurchasedCinema(task.description)) {
+    return task.description.split(' · ').map((value, index) => ({ label: PURCHASE_LABELS[index] || `Detalle ${index + 1}`, value: value.replace(/^(Butacas|Pagado|Código) /, '') }));
+  }
   if (task.kind === 'appointment') {
     const parts = task.description.split(' · ');
     if (parts.length >= 4) return [

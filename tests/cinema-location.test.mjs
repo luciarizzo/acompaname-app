@@ -9,11 +9,11 @@ test('la zona del usuario filtra los complejos y permite ampliar la búsqueda', 
   assert.match(readFileSync(new URL('../src/pages/CinemarkLiveFlow.tsx', import.meta.url), 'utf8'), /showAllTheaters \? theaters : localTheaters/);
   assert.match(readFileSync(new URL('../src/pages/ShowcaseLiveFlow.tsx', import.meta.url), 'utf8'), /showAllTheaters \? theaters : localTheaters/);
 });
-test('la derivación a Cinemark va a la película y conserva el enlace alternativo al cine', () => {
+test('Cinemark sigue en Acompáñame para butacas y pago; los enlaces oficiales quedan como respaldo', () => {
   const page = readFileSync(new URL('../src/pages/CinemarkLiveFlow.tsx', import.meta.url), 'utf8');
-  assert.match(page, /cinemarkMovieUrl\(selectedMovie\.name, theater\.slug, selectedMovie\.slug, theater\.name\)/);
-  assert.match(page, /officialUrl\(theater\.slug, theater\.name\)/);
-  assert.match(page, /cinemarkTheaterQuery\(slug, name\)/);
+  assert.match(page, /<CinemaCheckout/);
+  assert.match(page, /available: selectedTime\.available/);
+  assert.doesNotMatch(page, /elegir butacas <ExternalLink/i);
   assert.match(source, /theaterSlug\.toLowerCase\(\)/);
   assert.match(source, /suffix\.join\('-'\)/);
   assert.doesNotMatch(source, /replace\(\/-\/g, '_'\)/);

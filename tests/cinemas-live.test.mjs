@@ -61,10 +61,10 @@ test('Showcase elige primero la sede y consulta solo películas con funciones al
   assert.doesNotMatch(page, /setMovieId\(x\.id\);setTheaterId\(''\)/);
 });
 
-test('Showcase deriva al dominio de entradas con película y complejo', () => {
+test('Showcase sigue en Acompáñame para elegir butacas y pagar', () => {
   const page = readFileSync(new URL('../src/pages/ShowcaseLiveFlow.tsx', import.meta.url), 'utf8');
-  assert.match(page, /entradas\.todoshowcase\.com\/showcase\/pelicula\?filmid=/);
-  assert.match(page, /house_id=\$\{encodeURIComponent\(selected\.houseId\)\}/);
+  assert.match(page, /<CinemaCheckout/);
+  assert.doesNotMatch(page, /entradas\.todoshowcase\.com\/showcase\/pelicula/);
   assert.doesNotMatch(page, /voyalcine\.net\/showcase\/pelicula\.aspx/);
 });
 
